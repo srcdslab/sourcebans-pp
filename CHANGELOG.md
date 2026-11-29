@@ -10,6 +10,14 @@ Legend:
 ? = Other stuff
 ```
 
+(29/11/26): Version 2.2.28-srcdslab
+-----------------------
+```
+01. + tests: the test fixture hashes the seeded admin password once per
+        process instead of before every test (bcrypt cost 12 takes
+        about 0.2 s a hash, and the fixture resets ~1,770 times) (#115)
+```
+
 (29/11/26): Version 2.2.27-srcdslab
 -----------------------
 ```

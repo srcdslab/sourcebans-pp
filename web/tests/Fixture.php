@@ -12,6 +12,7 @@ class Fixture
 {
     private static bool $installed = false;
     private static int $adminAid   = 0;
+    private static ?string $adminHash = null;
 
     public static function install(): void
     {
@@ -186,7 +187,11 @@ class Fixture
 
     private static function seedAdmin(\PDO $pdo): void
     {
-        $hash = password_hash('admin', PASSWORD_BCRYPT);
+        // bcrypt costs 12 by default since PHP 8.4: 0.22 s a hash (PHP
+        // 8.5.6, measured 29/11/2026), and reset() runs before every
+        // test, ~1,770 times. Hash once per process (#115): same
+        // password, same cost, same hash format.
+        $hash = self::$adminHash ??= password_hash('admin', PASSWORD_BCRYPT);
         $stmt = $pdo->prepare(sprintf(
             'INSERT INTO `%s_admins` (user, authid, password, gid, email, validate, extraflags, immunity)
              VALUES (?, ?, ?, -1, ?, NULL, ?, 100)', DB_PREFIX
