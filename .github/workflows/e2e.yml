@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   playwright:
-    name: Playwright + axe (shard ${{ matrix.shard }}/3)
+    name: Playwright + axe (shard ${{ matrix.shard }}/${{ strategy.job-total }})
     runs-on: ubuntu-24.04
     # Three shards, each with its own dev stack and its own
     # `sourcebans_e2e`, so `workers: 1` (one shared DB per stack) no
@@ -36,7 +36,9 @@ jobs:
     # the PR #114 run (428 s of tests on 29/11/2026), three slices carry
     # 158 / 132 / 138 s, while four would leave one at 175 s. Every
     # shard runs to the end (no fail-fast) so a red run lists every
-    # failing spec, like the single job did.
+    # failing spec, like the single job did. The shard count is the
+    # length of the list: a fork with a single self-hosted runner, where
+    # shards would only queue one after the other, can set `[1]`.
     strategy:
       fail-fast: false
       matrix:
@@ -105,7 +107,7 @@ jobs:
       - name: Run E2E
         env:
           CI: '1'
-        run: ./sbpp.sh e2e --shard=${{ matrix.shard }}/3 --reporter=blob,list
+        run: ./sbpp.sh e2e --shard=${{ matrix.shard }}/${{ strategy.job-total }} --reporter=blob,list
 
       # Upload artifacts on failure so reviewers can debug from the
       # PR UI without re-running locally. The HTML report and the
