@@ -22,6 +22,13 @@ on:
       - 'docs/**'
       - '.github/workflows/docs-build.yml'
 
+# A new push to a pull request cancels that PR's outdated run (#115).
+# Other events key on the run id, so pushes, tags and manual runs never
+# cancel or queue behind each other.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: Build Astro + Starlight

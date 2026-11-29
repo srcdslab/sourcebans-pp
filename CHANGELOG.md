@@ -10,6 +10,13 @@ Legend:
 ? = Other stuff
 ```
 
+(29/11/26): Version 2.2.26-srcdslab
+-----------------------
+```
+01. ? ci: a new push to a pull request cancels the run it replaces, in
+        every workflow that runs on pull requests (#115)
+```
+
 (29/11/26): Version 2.2.25-srcdslab
 -----------------------
 ```
