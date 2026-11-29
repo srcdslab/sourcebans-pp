@@ -10,6 +10,15 @@ Legend:
 ? = Other stuff
 ```
 
+(29/11/26): Version 2.2.31-srcdslab
+-----------------------
+```
+01. + tests: the fixture reset empties the tables with DELETE and puts
+        back the AUTO_INCREMENT counters that moved, instead of
+        TRUNCATE on every table (same end state, a fifth of the time
+        per reset); the E2E reset shim gets the same speed-up (#115)
+```
+
 (29/11/26): Version 2.2.30-srcdslab
 -----------------------
 ```
