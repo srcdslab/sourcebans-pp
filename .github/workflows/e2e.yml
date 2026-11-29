@@ -56,6 +56,25 @@ jobs:
       # `./sbpp.sh up`. CI owns the runner, so no override file is
       # needed; the published ports default to 8080 / 8081 / 8025 /
       # 1025 / 3307 (see docker-compose.yml).
+      # Build the dev web image through buildx with the GitHub Actions
+      # cache, under the tag docker-compose.yml gives it, so `compose up`
+      # below finds it and skips its own build. Uncached, that build
+      # took 62 s of the 93 s bring-up on the PR #114 run (apt + PHP
+      # extensions). Only shard 1 writes the cache, so the three shards
+      # do not race on it. Push to main no longer runs this workflow:
+      # the nightly run on main fills the cache that PRs read (#115).
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Build the dev web image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: docker/Dockerfile
+          tags: sbpp-dev-web:latest
+          load: true
+          cache-from: type=gha,scope=e2e-dev-web
+          cache-to: ${{ matrix.shard == 1 && 'type=gha,mode=max,scope=e2e-dev-web' || '' }}
+
       - name: Bring up the dev stack
         run: docker compose up -d --wait
 

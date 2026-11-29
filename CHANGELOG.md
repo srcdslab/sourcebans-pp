@@ -10,6 +10,13 @@ Legend:
 ? = Other stuff
 ```
 
+(29/11/26): Version 2.2.32-srcdslab
+-----------------------
+```
+01. ? ci: the E2E jobs build the dev web image with the GitHub Actions
+        cache instead of from scratch in every shard (#115)
+```
+
 (29/11/26): Version 2.2.31-srcdslab
 -----------------------
 ```
