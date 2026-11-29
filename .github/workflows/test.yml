@@ -29,24 +29,36 @@ jobs:
     defaults:
       run:
         working-directory: web
-
-    services:
-      mariadb:
-        image: mariadb:10.11
-        ports:
-          - 3306:3306
-        env:
-          MARIADB_ROOT_PASSWORD: root
-          MARIADB_DATABASE: sourcebans_test
-          MARIADB_USER: sourcebans
-          MARIADB_PASSWORD: sourcebans
-        options: >-
-          --health-cmd="healthcheck.sh --connect --innodb_initialized"
-          --health-interval=5s
-          --health-timeout=5s
-          --health-retries=10
+    env:
+      # One name per run and job: a self-hosted runner keeps containers
+      # between jobs, and several jobs may share one host.
+      DB_CONTAINER: sbpp-test-db-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index }}
 
     steps:
+      # MariaDB starts first so it boots while PHP and Composer install.
+      # It runs from a step, not a service container, because a service
+      # cannot pass server options. The test database is thrown away with
+      # the runner, so the datadir lives on tmpfs and InnoDB skips fsync
+      # and the doublewrite buffer: Fixture::reset() truncates and
+      # re-seeds every table before each of ~1,770 tests (#115).
+      # The port is a free one on loopback, so nothing on the host clashes.
+      - name: Start MariaDB
+        working-directory: .
+        run: |
+          docker run -d --name "$DB_CONTAINER" -p 127.0.0.1::3306 \
+            --tmpfs /var/lib/mysql:rw \
+            -e MARIADB_ROOT_PASSWORD=root \
+            -e MARIADB_DATABASE=sourcebans_test \
+            -e MARIADB_USER=sourcebans \
+            -e MARIADB_PASSWORD=sourcebans \
+            --health-cmd="healthcheck.sh --connect --innodb_initialized" \
+            --health-interval=2s --health-timeout=5s --health-retries=30 \
+            mariadb:10.11 \
+            --innodb-flush-log-at-trx-commit=0 \
+            --innodb-doublewrite=0 \
+            --sync-binlog=0 \
+            --skip-log-bin
+
       - uses: actions/checkout@v7
 
       - name: Setup PHP
@@ -73,17 +85,22 @@ jobs:
 
       - name: Wait for MariaDB
         run: |
-          for i in {1..30}; do
-            if mysqladmin ping -h 127.0.0.1 -P 3306 -u root -proot --silent; then
-              echo "ready"; exit 0
+          for i in {1..60}; do
+            status=$(docker inspect -f '{{.State.Health.Status}}' "$DB_CONTAINER")
+            if [ "$status" = healthy ]; then
+              port=$(docker port "$DB_CONTAINER" 3306/tcp | head -n1 | sed 's/.*://')
+              echo "DB_PORT=$port" >> "$GITHUB_ENV"
+              echo "ready on port $port"; exit 0
             fi
-            sleep 2
+            sleep 1
           done
-          echo "MariaDB never came up" >&2; exit 1
+          echo "MariaDB never came up" >&2
+          docker logs "$DB_CONTAINER" >&2
+          exit 1
 
       - name: Grant test user CREATE/DROP on test database
         run: |
-          mysql -h 127.0.0.1 -u root -proot <<'SQL'
+          docker exec -i "$DB_CONTAINER" mariadb -uroot -proot <<'SQL'
             GRANT ALL PRIVILEGES ON *.* TO 'sourcebans'@'%';
             FLUSH PRIVILEGES;
           SQL
@@ -91,10 +108,14 @@ jobs:
       - name: Run PHPUnit
         env:
           DB_HOST: 127.0.0.1
-          DB_PORT: 3306
           DB_NAME: sourcebans_test
           DB_USER: sourcebans
           DB_PASS: sourcebans
           DB_PREFIX: sb
           DB_CHARSET: utf8mb4
         run: includes/vendor/bin/phpunit --testdox
+
+      - name: Stop MariaDB
+        if: always()
+        working-directory: .
+        run: docker rm -f "$DB_CONTAINER" >/dev/null 2>&1 || true
