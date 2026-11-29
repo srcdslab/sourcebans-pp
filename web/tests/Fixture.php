@@ -13,6 +13,17 @@ class Fixture
     private static bool $installed = false;
     private static int $adminAid   = 0;
 
+    /**
+     * bcrypt hash of the seeded admin's password, `admin`, at cost 12
+     * (PASSWORD_BCRYPT's default since PHP 8.4, so password_needs_rehash()
+     * is false and a sign-in does not rewrite it). Precomputed because a
+     * cost-12 hash takes 0.22 s (PHP 8.5.6, 29/11/2026) and the row is
+     * seeded before every PHPUnit test, in every `#[RunInSeparateProcess]`
+     * child and on every E2E reset (#115). Regenerate with
+     * `php -r 'echo password_hash("admin", PASSWORD_BCRYPT);'`.
+     */
+    private const ADMIN_PASSWORD_HASH = '$2y$12$mm1PIatepE5AWCSuWDxTA.54hus8vCow75mk9.xMSde79SrvM3X0y';
+
     public static function install(): void
     {
         if (self::$installed) {
@@ -186,7 +197,7 @@ class Fixture
 
     private static function seedAdmin(\PDO $pdo): void
     {
-        $hash = password_hash('admin', PASSWORD_BCRYPT);
+        $hash = self::ADMIN_PASSWORD_HASH;
         $stmt = $pdo->prepare(sprintf(
             'INSERT INTO `%s_admins` (user, authid, password, gid, email, validate, extraflags, immunity)
              VALUES (?, ?, ?, -1, ?, NULL, ?, 100)', DB_PREFIX
