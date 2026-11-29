@@ -138,7 +138,8 @@ class Fixture
             // every test (#115). Measured on MariaDB 10.11 with a tmpfs
             // datadir (29/11/2026), per reset: TRUNCATE x27 65-125 ms,
             // DELETE + ALTER on all 18 auto-increment tables 20-41 ms,
-            // DELETE + ALTER only where the counter moved below.
+            // DELETE + ALTER only where the counter moved (the code
+            // below) 12 ms.
             // MySQL 8 caches information_schema AUTO_INCREMENT values;
             // the session setting turns that off there, MariaDB has no
             // such cache (and no such variable).
