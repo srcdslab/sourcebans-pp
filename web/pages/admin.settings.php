@@ -407,6 +407,7 @@ if ($section === 'themes') {
         clear_logs:       $userbank->HasAccess(WebPermission::Owner) ? "( <a href='javascript:ClearLogs();'>Clear Log</a> )" : '',
         page_numbers:     $pageNumbers,
         log_items:        $logList,
+        is_advanced_search_open: isset($_GET['advSearch']) && (string) $_GET['advSearch'] !== '',
     ));
 } elseif ($section === 'features') {
     Renderer::render($theme, new AdminFeaturesView(

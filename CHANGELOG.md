@@ -10,6 +10,17 @@ Legend:
 ? = Other stuff
 ```
 
+(29/11/26): Version 2.2.25-srcdslab
+-----------------------
+```
+01. ! web: searching the system log by message showed a blank page: the
+        query used the same placeholder twice, which native prepares
+        reject (HY093). The title side now has its own placeholder
+02. ! web: the system log advanced search (admin, message, date, type)
+        is back on the page, in a collapsible panel that opens while a
+        filter is active; it was left out by the 2026 theme cutover
+```
+
 (25/11/26): Version 2.2.24-srcdslab
 -----------------------
 ```

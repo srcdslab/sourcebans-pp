@@ -14,7 +14,7 @@
  * read site: a missing / unrecognised value short-circuits the search
  * (no WHERE clause appended). `whereClause()` returns the SQL fragment
  * the case contributes; it always references `:value` and (for
- * `Date`) `:valueOther`, both bound by the caller.
+ * `Date` and `Message`) `:valueOther`, both bound by the caller.
  *
  * Issue #1290 phase D.1.
  */
@@ -23,7 +23,11 @@ enum LogSearchType: string
     /** Search by admin id (l.aid = :value). */
     case Admin = 'admin';
 
-    /** Search by free-text in the title or message column (LIKE %value%). */
+    /** Search by free-text in the title or message column (LIKE %value%).
+     *  The title side binds its own `:valueOther` copy of the pattern:
+     *  under native prepares (`PDO::ATTR_EMULATE_PREPARES => false`) a
+     *  named placeholder used twice with a single bind() raises
+     *  `SQLSTATE[HY093]` (same class of bug as #1314). */
     case Message = 'message';
 
     /** Search by date range. The caller splits `$_GET['advSearch']` into a
@@ -57,7 +61,7 @@ enum LogSearchType: string
     {
         return match ($this) {
             self::Admin   => 'l.aid = :value',
-            self::Message => 'l.message LIKE :value OR l.title LIKE :value',
+            self::Message => '(l.message LIKE :value OR l.title LIKE :valueOther)',
             self::Date    => 'l.created > :value AND l.created < :valueOther',
             self::Type    => 'l.type = :value',
         };

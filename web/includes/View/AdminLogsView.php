@@ -12,6 +12,10 @@ namespace Sbpp\View;
  * the "Clear log" button. `$clear_logs` is a prebuilt HTML link kept
  * on the View for any third-party theme that forked the pre-v2.0.0
  * default and renders it instead of the new `$can_owner`-gated button.
+ *
+ * `$is_advanced_search_open` opens the advanced-search disclosure
+ * (`box_admin_log_search.tpl`) when a `?advSearch=` filter is active,
+ * like the banlist / commslist disclosure (#1315).
  */
 final class AdminLogsView extends View
 {
@@ -26,6 +30,7 @@ final class AdminLogsView extends View
         public readonly array $log_items,
         public readonly bool $can_web_settings,
         public readonly bool $can_owner,
+        public readonly bool $is_advanced_search_open = false,
     ) {
     }
 }

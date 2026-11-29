@@ -23,6 +23,8 @@
         Pagination: $page_numbers (server-built nav HTML emitted via
             nofilter; see annotation below).
         Rows: $log_items — list of legacy-shaped log dicts.
+        Search: $is_advanced_search_open — opens the advanced-search
+            disclosure when a ?advSearch= filter is active.
 
     Testability hooks:
         - Sidebar links: data-testid="admin-tab-<slug>" (#1259 unified
@@ -32,6 +34,8 @@
         - Desktop table wrapper: data-testid="logs-table".
         - Mobile card wrapper:   data-testid="logs-cards".
         - "Clear log" button:    data-testid="logs-clear".
+        - Search disclosure:     data-testid="logs-advsearch-disclosure"
+          (+ -toggle / -active); the form inside is box_admin_log_search.tpl.
 
     #1266 — outer `.p-6` removed; the page inset lives on
     `.admin-sidebar-shell` so both grid columns share the same top y.
@@ -63,6 +67,32 @@
     {else}
                 {* nofilter: $clear_logs is the legacy default-theme "( <a href='javascript:ClearLogs();'>Clear Log</a> )" link string built in admin.settings.php (static literal gated by ADMIN_OWNER, no user input). The sbpp2026 layout renders its own <button> below via $can_owner, so the legacy link string is captured-and-discarded — keeps the SmartyTemplateRule view↔template parity green without rendering the link twice. Drop this capture and the View property when D1 retires the default theme. *}
                 {capture name="legacy_clear_logs"}{$clear_logs nofilter}{/capture}
+                {* Advanced search (admin / message / date / type). The form in
+                   box_admin_log_search.tpl was left unwired by the #1160
+                   cutover, so the only way to filter the log was a hand-built
+                   ?advType=&advSearch= URL. Same disclosure shape as the
+                   banlist / commslist advanced search (#1315). *}
+                <details class="card filters-details mb-4"
+                         data-testid="logs-advsearch-disclosure"
+                         {if $is_advanced_search_open}open{/if}>
+                    <summary class="filters-details__summary"
+                             data-testid="logs-advsearch-toggle"
+                             aria-controls="logs-advsearch-body">
+                        <span class="filters-details__summary-label">
+                            <i data-lucide="filter" style="width:14px;height:14px"></i>
+                            <span>Advanced search</span>
+                            {if $is_advanced_search_open}
+                                <span class="filters-details__count" data-testid="logs-advsearch-active">
+                                    &middot; 1 active
+                                </span>
+                            {/if}
+                        </span>
+                        <i data-lucide="chevron-down" class="filters-details__chevron" style="width:14px;height:14px"></i>
+                    </summary>
+                    <div id="logs-advsearch-body" class="filters-details__body">
+                        {load_template file="admin.log.search"}
+                    </div>
+                </details>
                 <div class="card">
                     <div class="card__header">
                         <div>

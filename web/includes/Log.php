@@ -115,7 +115,8 @@ final class Log
      * `[primary, secondary]` bind pair each search filter expects:
      *
      *   - Admin: `[$value, null]` — the aid is bound as-is.
-     *   - Message: `["%$value%", null]` — wrapped for the LIKE clause.
+     *   - Message: `["%$value%", "%$value%"]` — wrapped for the LIKE
+     *     clause, once per placeholder (message and title).
      *   - Type: `[$value, null]` — the type letter is bound as-is.
      *   - Date: `[mktime(start), mktime(end)]` — the comma-separated
      *     `<dd>,<mm>,<yyyy>,<fhh>,<fmm>,<thh>,<tmm>` tuple is split and
@@ -128,7 +129,7 @@ final class Log
     {
         return match ($filter) {
             LogSearchType::Admin, LogSearchType::Type => [$value, null],
-            LogSearchType::Message => ["%$value%", null],
+            LogSearchType::Message => ["%$value%", "%$value%"],
             LogSearchType::Date    => self::resolveDateRange((string) $value),
         };
     }
