@@ -10,6 +10,14 @@ Legend:
 ? = Other stuff
 ```
 
+(29/11/26): Version 2.2.29-srcdslab
+-----------------------
+```
+01. ? ci: the PHPUnit job runs MariaDB with its datadir on tmpfs,
+        without fsync and without the doublewrite buffer, on a free
+        loopback port, and removes it when the job ends (#115)
+```
+
 (29/11/26): Version 2.2.28-srcdslab
 -----------------------
 ```
