@@ -10,6 +10,14 @@ Legend:
 ? = Other stuff
 ```
 
+(29/11/26): Version 2.2.30-srcdslab
+-----------------------
+```
+01. ? ci: the Playwright E2E suite runs as three shards in parallel,
+        each with its own dev stack and database; a failed run still
+        publishes one merged HTML report (#115)
+```
+
 (29/11/26): Version 2.2.29-srcdslab
 -----------------------
 ```
