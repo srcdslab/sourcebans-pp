@@ -212,6 +212,13 @@ pushes (semver + `:latest`) and on push to `main` (`:main` only).
 PRs do not build the image. See the row's note + the `Prod Docker
 image specifics` block below.
 
+On push to `main`, only the fast gates run again (PHPStan, ts-check,
+API contract, plugin build). PHPUnit and Playwright E2E run on pull
+requests, every night on `main` (`schedule`), and on demand
+(`workflow_dispatch`): the merged commit already passed them on its PR.
+A red nightly run is a real regression between two merged PRs; fix it
+like any failing gate (#115).
+
 | Gate           | Local                                | CI workflow            |
 | -------------- | ------------------------------------ | ---------------------- |
 | PHPStan        | `./sbpp.sh phpstan`                  | `phpstan.yml`          |
