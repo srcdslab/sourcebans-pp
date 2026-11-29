@@ -10,6 +10,15 @@ Legend:
 ? = Other stuff
 ```
 
+(29/11/26): Version 2.2.33-srcdslab
+-----------------------
+```
+01. ! tests: the password generator E2E spec waits for the settings page
+        to bounce back after a save instead of racing it with its own
+        navigation, which failed now and then with net::ERR_ABORTED
+        (#115)
+```
+
 (29/11/26): Version 2.2.32-srcdslab
 -----------------------
 ```

@@ -126,15 +126,26 @@ test.describe('flow: configurable password generator', () => {
             await page.goto(route);
             await page.locator('[data-testid="setting-pwgen-length"]').fill('26');
             await page.locator('[data-testid="setting-pwgen-symbols"]').uncheck();
-            // The save POSTs natively, then the page bounces back after
-            // a short toast; anchor on the POST response, not the toast.
+            // The save POSTs natively, then the page bounces back to the
+            // same URL with a GET (admin.settings.php: location.href,
+            // at once or after the toast). Wait for that bounce instead
+            // of navigating again: a page.goto() racing it was aborted
+            // with net::ERR_ABORTED on a CI run (29/11/2026, #115). The
+            // bounced page is the fresh GET the assertions below need.
             const saved = page.waitForResponse(
                 (r) => r.request().method() === 'POST' && r.url().includes('c=settings'),
             );
+            const bounced = page.waitForResponse(
+                (r) =>
+                    r.request().method() === 'GET' &&
+                    r.request().isNavigationRequest() &&
+                    r.url().includes('section=settings'),
+            );
             await page.locator('[data-testid="settings-save"]').click();
             expect((await saved).status()).toBe(200);
+            expect((await bounced).status()).toBe(200);
+            await page.waitForLoadState('load');
 
-            await page.goto(route);
             await expect(page.locator('[data-testid="setting-pwgen-length"]')).toHaveValue('26');
             await expect(page.locator('[data-testid="setting-pwgen-symbols"]')).not.toBeChecked();
             await expect(page.locator('[data-testid="setting-pwgen-lowercase"]')).toBeChecked();
