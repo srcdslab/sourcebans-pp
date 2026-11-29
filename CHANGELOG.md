@@ -21,9 +21,10 @@ Legend:
 (29/11/26): Version 2.2.28-srcdslab
 -----------------------
 ```
-01. + tests: the test fixture hashes the seeded admin password once per
-        process instead of before every test (bcrypt cost 12 takes
-        about 0.2 s a hash, and the fixture resets ~1,770 times) (#115)
+01. + tests: the test fixture seeds the admin with a precomputed bcrypt
+        hash of its password instead of hashing it before every test
+        (cost 12 takes 0.22 s a hash, and the fixture resets ~1,770
+        times, plus once per separate-process test and E2E reset) (#115)
 ```
 
 (29/11/26): Version 2.2.27-srcdslab
