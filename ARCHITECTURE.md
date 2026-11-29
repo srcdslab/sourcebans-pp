@@ -1287,7 +1287,9 @@ dev-only and documented as such in `docker-compose.yml`.
 
 ## Quality gates
 
-Six CI jobs run on every PR (`.github/workflows/`):
+Six CI jobs run on every PR (`.github/workflows/`). On push to `main`
+only the fast ones run again; PHPUnit and Playwright E2E run nightly on
+`main` instead (`schedule`), and on demand (#115).
 
 | Gate           | Workflow              | Local command                | What it covers                                |
 | -------------- | --------------------- | ---------------------------- | --------------------------------------------- |

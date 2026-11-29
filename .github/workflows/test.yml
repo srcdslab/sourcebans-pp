@@ -1,16 +1,19 @@
 name: Tests
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'web/**'
-      - '.github/workflows/test.yml'
+  # The full suite runs on pull requests, every night on main, and on
+  # demand. A push to main does not run it again: the merged commit
+  # already passed it on its pull request, and a second run only queued
+  # ahead of deploy workflows on runners shared with them (#115). The
+  # nightly run catches what two PRs that each passed break together.
   pull_request:
     paths:
       - 'web/**'
       - '.github/workflows/test.yml'
+  schedule:
+    # 02:30 UTC, outside the usual merge hours.
+    - cron: '30 2 * * *'
+  workflow_dispatch:
 
 # A new push to a pull request cancels that PR's outdated run (#115).
 # Other events key on the run id, so pushes, tags and manual runs never

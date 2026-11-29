@@ -10,6 +10,14 @@ Legend:
 ? = Other stuff
 ```
 
+(29/11/26): Version 2.2.27-srcdslab
+-----------------------
+```
+01. ? ci: a push to main no longer runs PHPUnit and the Playwright E2E
+        suite a second time (the merged commit passed them on its pull
+        request). Both run every night on main and on demand (#115)
+```
+
 (29/11/26): Version 2.2.26-srcdslab
 -----------------------
 ```
