@@ -307,6 +307,14 @@ Playwright E2E specifics:
   `forbidden / No access`, etc.). Until each worker has its own DB,
   parallelism here is unsound. Don't bump `workers` back up without
   shipping per-worker DB isolation.
+- CI parallelism comes from **sharding** instead: `e2e.yml` runs the
+  suite as three jobs (`--shard=N/3`), each with its own dev stack and
+  its own `sourcebans_e2e`. Playwright cuts contiguous slices by test
+  count, so a spec that suddenly gets much slower can unbalance them;
+  re-check the shard durations when one job runs far longer than the
+  others. On failure, a `report` job merges the shards' blob reports
+  into the usual `playwright-report` artifact; traces are in
+  `playwright-test-results-N` (#115).
 - Flake tolerance is **off**: `retries: 1` in CI **plus**
   `failOnFlakyTests: true`. A spec that fails first try and passes on
   retry counts as a real failure — the retry exists so
