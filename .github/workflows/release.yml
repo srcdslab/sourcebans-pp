@@ -198,6 +198,8 @@ jobs:
       #     gitignored directory, so it's the easiest file to lose.
       #   - data/.htaccess — same, for an operator-supplied GeoLite2
       #     database (#1614).
+      #   - includes/.htaccess + configs/.htaccess — same, for the PHP
+      #     classes, the Composer libraries and the panel config files.
       # It also fails if any MaxMind `.mmdb` database made it into the
       # zip: the GeoLite EULA forbids redistributing it (#1614).
       - name: Verify required files are bundled in the zip
@@ -211,7 +213,9 @@ jobs:
               "${pkg}/LICENSE-plugins.txt" \
               "${pkg}/THIRD-PARTY-NOTICES.txt" \
               "${pkg}/demos/.htaccess" \
-              "${pkg}/data/.htaccess"; do
+              "${pkg}/data/.htaccess" \
+              "${pkg}/includes/.htaccess" \
+              "${pkg}/configs/.htaccess"; do
               if ! unzip -l "${pkg}.zip" "${f}" >/dev/null 2>&1; then
                   echo "::error::Missing required artifact file in ${pkg}.zip: ${f}"
                   missing=1

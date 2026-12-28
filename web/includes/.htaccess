@@ -1,0 +1,5 @@
+# PHP classes and Composer libraries. The panel loads them from disk and
+# never links to them; vendor/composer/installed.json would also list the
+# exact version of every library.
+# Needs `AllowOverride AuthConfig` (or `All`) on this directory.
+Require all denied
