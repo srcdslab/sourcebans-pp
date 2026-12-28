@@ -1,0 +1,3 @@
+# Panel configuration files, only read from disk by PHP.
+# Needs `AllowOverride AuthConfig` (or `All`) on this directory.
+Require all denied

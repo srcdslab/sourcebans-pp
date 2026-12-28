@@ -10,6 +10,15 @@ Legend:
 ? = Other stuff
 ```
 
+(28/12/26): Version 2.2.34-srcdslab
+-----------------------
+```
+01. ! security: includes/ (with the Composer libraries) and configs/ no
+        longer answer over HTTP on Apache installs outside Docker: both
+        folders ship a .htaccess that denies every request, like demos/
+        and data/. On nginx or IIS, add the rules from the quickstart
+```
+
 (29/11/26): Version 2.2.33-srcdslab
 -----------------------
 ```

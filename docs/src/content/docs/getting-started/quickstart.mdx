@@ -176,6 +176,49 @@ directly.
 To check, open `https://<your-domain>/demos/.htaccess`. You should
 get a 403 or 404 error, not the file.
 
+### Block direct access to internal folders
+
+`includes/` holds the panel's PHP classes and libraries, and
+`configs/` its configuration files. The panel reads them from disk.
+Nobody needs to open them in a browser, and the library folder shows
+which versions you run.
+
+<Tabs syncKey="webserver">
+  <TabItem label="Apache">
+    The release ships `includes/.htaccess` and `configs/.htaccess`,
+    which deny every request. They need the same `AllowOverride`
+    setting as `demos/.htaccess`.
+  </TabItem>
+
+  <TabItem label="nginx">
+    Add this to the panel's `server` block (use `/sb/includes/` and
+    `/sb/configs/` for a subfolder install) and reload nginx:
+
+    ```nginx
+    location ^~ /includes/ {
+        deny all;
+    }
+
+    location ^~ /configs/ {
+        deny all;
+    }
+    ```
+  </TabItem>
+
+  <TabItem label="IIS">
+    Add both folders next to `demos` in the panel's `web.config`:
+
+    ```xml
+    <add segment="includes" />
+    <add segment="configs" />
+    ```
+  </TabItem>
+</Tabs>
+
+To check, open
+`https://<your-domain>/includes/vendor/composer/installed.json`. You
+should get a 403 or 404 error, not the file.
+
 ## Step 3 — Run the install wizard
 
 Open `https://<your-domain>/install/` in a browser (or
